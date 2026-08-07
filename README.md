@@ -100,6 +100,7 @@ change — no forked configs.
 | `sync`             | Save your work (git, rclone, or both — per `SYNC_METHOD`) |
 | `backup`           | Extra one-way rclone copy, any time, whatever your method |
 | `new-project`      | Scaffold a new book                                       |
+| `new-chapter`      | Create a numbered manuscript chapter file                |
 | `writing-config`   | Change your settings                                      |
 
 The rhythm across devices is **`pull` → `write` → `sync`**: pull when you sit
@@ -163,6 +164,17 @@ new-project sealed-city "The Sealed City"     # with a title (author from config
 This creates `projects/sealed-city/` with `manuscript/`, `notes/`, a filled-in
 `metadata.yaml` (author defaults to your `AUTHOR_NAME`), a first chapter, and
 its own `CLAUDE.md`. Then `write sealed-city` to start.
+
+## Create a new chapter
+
+```bash
+new-chapter sealed-city "Chapter One"
+```
+
+This creates a file in the project's manuscript folder such as
+`projects/sealed-city/manuscript/01-Chapter_One.md`. The number is always the
+next two-digit value after the largest existing chapter number, and spaces in
+chapter names become underscores.
 
 ## Notes
 

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+﻿#!/usr/bin/env bash
 # ============================================================
 #  CLI Writing Environment  —  cross-platform installer / updater
 # ------------------------------------------------------------
@@ -431,6 +431,76 @@ echo "  title:  $TITLE"
 echo "  author: $AUTHOR"
 echo "Next:  write $SLUG     (it'll be saved to GitHub on your next  sync)"
 __WF_bin_new_project__
+
+install_file "$ROOT/bin/new-chapter" <<'__WF_bin_new_chapter__'
+#!/usr/bin/env bash
+# Create a new manuscript chapter file in a project.
+# Usage: new-chapter [project] "<chapter name>"
+# Defaults to the sample-novel project when no project is given.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+# Parse inputs: either new-chapter "Chapter One", new-chapter sample-novel "Chapter Two",
+# or new-chapter (defaults to sample-novel + fallback naming).
+if [ "$#" -eq 0 ]; then
+  PROJECT="sample-novel"
+  CHAPTER_NAME=""
+elif [ "$#" -eq 1 ]; then
+  if [ -d "$ROOT/projects/$1" ]; then
+    PROJECT="$1"
+    CHAPTER_NAME=""
+  else
+    PROJECT="sample-novel"
+    CHAPTER_NAME="$1"
+  fi
+else
+  PROJECT="$1"
+  CHAPTER_NAME="$2"
+fi
+
+PDIR="$ROOT/projects/$PROJECT"
+[ -d "$PDIR" ] || { echo "No project '$PROJECT' in $ROOT/projects"; exit 1; }
+MANUSCRIPT_DIR="$PDIR/manuscript"
+mkdir -p "$MANUSCRIPT_DIR"
+
+max_num=0
+for f in "$MANUSCRIPT_DIR"/[0-9][0-9]-*.md; do
+  [ -e "$f" ] || continue
+  base="$(basename "$f")"
+  num="${base%%-*}"
+  if [ "$num" -gt "$max_num" ]; then
+    max_num="$num"
+  fi
+done
+next_num="$(printf '%02d' "$((max_num + 1))")"
+
+if [ -n "$CHAPTER_NAME" ]; then
+  slug="${CHAPTER_NAME// /_}"
+  slug="${slug//\//_}"
+  base_name="${slug}"
+else
+  # Convert the next chapter number to letters: 1 -> A, 2 -> B, ...
+  n="$((max_num + 1))"
+  letters=""
+  while [ "$n" -gt 0 ]; do
+    rem=$(( (n - 1) % 26 ))
+    letters="$(printf '\\%03o' "$((97 + rem))")$letters"
+    n=$(( (n - 1) / 26 ))
+done
+  base_name="Chapter_${letters}"
+fi
+
+target="$MANUSCRIPT_DIR/$next_num-$base_name.md"
+if [ -e "$target" ]; then
+  echo "Chapter file '$target' already exists."; exit 1
+fi
+cat > "$target" <<CHAPTER
+# ${CHAPTER_NAME:-${base_name}}
+
+Start writing here.
+CHAPTER
+echo "Created $target"
+__WF_bin_new_chapter__
 
 install_file "$ROOT/bin/writing-config" <<'__WF_bin_writing_config__'
 #!/usr/bin/env bash
